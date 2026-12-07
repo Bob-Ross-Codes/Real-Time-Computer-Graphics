@@ -1,0 +1,47 @@
+.scan-workbench { display: flex; flex-direction: column; min-width: 0; height: clamp(460px, 72svh, 820px); background: #bac3c1; }
+.scan-workbench .model-heading { padding-bottom: 18px; }
+.project-page .catalogue-project .project-copy .scan-title { font-size: clamp(40px, 5vw, 76px); }
+.scan-stage { position: relative; flex: 1; min-height: 220px; background: radial-gradient(ellipse at 50% 40%, #dde0d5 0%, #bac3c1 75%); }
+.scan-panel { position: absolute; inset: 0; }
+.scan-panel[hidden] { display: none; }
+.scan-panel model-viewer, .scan-canvas, .scan-canvas canvas { display: block; width: 100%; height: 100%; }
+.scan-panel model-viewer { --progress-bar-color: var(--ink); --progress-bar-height: 2px; --poster-color: transparent; }
+.scan-panel model-viewer:focus-visible, .scan-canvas canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.scan-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; pointer-events: none; }
+.scan-loading[hidden] { display: none; }
+.scan-loading > span { font-size: 12px; letter-spacing: .03em; }
+.scan-loading button { min-height: 44px; padding: 10px 18px; border: 1px solid var(--ink); background: var(--paper); font-size: 12px; pointer-events: auto; }
+.scan-workbench .model-toolbar { border-top: 1px solid #202e4326; padding-top: 16px; }
+.scan-workbench .model-controls button:last-child { font-size: 12px; }
+.scan-workbench .model-help { max-width: 260px; }
+.scan-workbench .model-help p { min-height: 38px; }
+.scan-workbench noscript { padding: 16px 24px; font-size: 12px; }
+.scan-cleanup { border-top: 1px solid var(--line); padding: 42px 0 48px; margin-top: 24px; }
+.scan-cleanup-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+.scan-cleanup-heading h3 { font-family: var(--display); font-weight: normal; font-size: clamp(42px, 5vw, 76px); line-height: 1; letter-spacing: -.02em; margin: 14px 0 0; }
+.scan-cleanup-heading > p { max-width: 560px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+.scan-process { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 7%; border-top: 1px solid var(--line); padding: 38px 0 48px; }
+.scan-process h3 { font-family: var(--display); font-weight: normal; font-size: clamp(36px, 4vw, 60px); line-height: 1.05; margin-top: 14px; }
+.scan-process-copy { max-width: 560px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+.scan-process-copy h3, .scan-process-copy .eyebrow { color: var(--ink); }
+.scan-process-copy h3 + p { margin-top: 24px; }
+.scan-process-copy p + p { margin-top: 16px; }
+.scan-cleanup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+.scan-cleanup-figure { margin: 0; min-width: 0; }
+.scan-cleanup-image { display: block; height: clamp(360px, 48vw, 680px); background: #333; }
+.scan-cleanup-image img { width: 100%; height: 100%; object-fit: contain; }
+.scan-cleanup-figure figcaption { position: static; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--ink); font-size: 11px; line-height: 1.6; letter-spacing: .06em; }
+.scan-cleanup-figure figcaption a { padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+@media (max-width: 1050px) { .scan-workbench .model-help { max-width: none; } }
+@media (max-width: 700px) {
+  .scan-process { grid-template-columns: 1fr; gap: 20px; padding-top: 30px; }
+  .scan-workbench { height: 540px; }
+  .project-page .catalogue-project .project-copy .scan-title { font-size: clamp(38px, 10.5vw, 72px); }
+  .scan-workbench .model-toolbar { gap: 10px; }
+  .scan-cleanup { margin-top: 12px; padding: 30px 0; }
+  .scan-cleanup-heading { display: block; margin-bottom: 24px; }
+  .scan-cleanup-heading > p { margin-top: 18px; }
+  .scan-cleanup-grid { grid-template-columns: 1fr; gap: 28px; }
+  .scan-cleanup-image { height: auto; aspect-ratio: 4 / 5; }
+  .scan-cleanup-figure figcaption { font-size: 10px; }
+}

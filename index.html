@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e2b40">
+  <meta name="description" content="A visual notebook of computer graphics — experiments in geometry, light, and the space between.">
+  <title>Real Time Computer Graphics</title>
+  <link rel="icon" href="assets/favicon.svg?v=lamp" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="course.css">
+  <link rel="stylesheet" href="model-preview.css">
+  <link rel="stylesheet" href="scan-preview.css">
+  <link rel="stylesheet" href="hero-lamp.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/postprocessing/Pass.js":"./vendor/Pass.js"}}</script>
+  <script src="scan-preview.js" defer></script>
+  <script src="script.js" defer></script>
+  <script type="module" src="hero-lamp.js"></script>
+  <script type="module" src="hdri-preview.js"></script>
+  <script type="module" src="analysis-viewer.js"></script>
+  <script id="model-viewer-library" type="module" src="vendor/model-viewer.min.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="lamp-blue-tone" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.035 0.09 0.22 0.48 0.72" />
+          <feFuncG type="table" tableValues="0.08 0.22 0.43 0.67 0.86" />
+          <feFuncB type="table" tableValues="0.18 0.43 0.69 0.91 1" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+  <aside id="exercise-indicator" class="exercise-indicator" aria-label="Current exercise" hidden>
+    <span>EXERCISE</span><strong id="exercise-indicator-number"></strong>
+  </aside>
+  <a class="skip-link" href="#contents">Skip to assignments</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="Computer graphics home"><img class="mascot-logo" src="assets/mascot.svg" width="34" height="34" alt=""> CG / VISUAL NOTEBOOK</a>
+    <nav aria-label="Main navigation"><a href="#contents">Contents</a><a href="#scanning">Assignments</a><a href="#sources">Sources</a></nav>
+    <span class="edition">COURSE PORTFOLIO <span class="edition-year">/ 2026</span></span>
+  </header>
+  <main>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-lamp" data-lamp-state="loading">
+        <img class="hero-lamp-poster" src="assets/images/hero-lamp.png" alt="The scanned lamp character wearing a hat." width="600" height="800">
+        <canvas id="hero-canvas" aria-label="Rigged lamp character whose head follows your mouse." role="img"></canvas>
+      </div>
+      <div class="hero-note"><button id="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion <span aria-hidden="true">Ⅱ</span></button></div>
+      <h1 id="hero-title">REAL TIME<br>COMPUTER<br><span>GRAPHICS</span></h1>
+      <div class="hero-bottom"><span>by Simonas Hesthaven</span></div>
+    </section>
+
+    <section id="contents" class="contents reveal" aria-labelledby="contents-title">
+      <div class="section-meta"><span>THE ASSIGNMENT INDEX</span><span>08 EXERCISES / 09 SESSIONS</span></div>
+      <div class="contents-grid">
+        <a href="#scanning"><span class="index-number">02</span><span>Image-based modelling & rendering<small>10 SEP / Photogrammetry &amp; splats</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#light"><span class="index-number">03</span><span>Lighting fundamentals<small>17 SEP / Directional, point &amp; area</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#camera"><span class="index-number">04</span><span>Camera &amp; post-processing<small>24 SEP / Depth of field &amp; exposure</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#shader-graph"><span class="index-number">05</span><span>Raster pipeline &amp; Shader Graph<small>08 OCT / Visual shader authoring</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#shader-code"><span class="index-number">06</span><span>Shader programming<small>15 + 22 OCT / Two shaders, combined</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#optimization"><span class="index-number">07</span><span>Real-time optimization<small>29 OCT / Two optimization techniques</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#environment"><span class="index-number">08</span><span>Image-based lighting<small>05 NOV / Equirectangular environment</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+        <a href="#analysis"><span class="index-number">09</span><span>Analysis of 3D objects<small>12 NOV / Mesh quality &amp; voxelisation</small></span><span class="index-plus" aria-hidden="true">+</span></a>
+      </div>
+      <h2 id="contents-title">CONTENTS<img class="contents-mascot" src="assets/mascot.svg" alt="" width="64" height="64"></h2>
+      <div class="contents-image"><img src="assets/landscape.svg" alt="A fine-lined mathematical landscape of layered mountains"><span>AN OPEN FIELD OF POSSIBILITIES</span></div>
+    </section>
+
+
+    <section id="scanning" class="project-page" aria-label="Exercise 2: Image-based modelling & rendering"><article class="project expanded-study catalogue-project study-reversed reveal"><div class="scan-workbench" data-capture="mesh" role="group" aria-label="Interactive 3D reconstruction">
+        <div class="model-heading"><span>3D RECONSTRUCTION</span><span>PHOTOGRAMMETRY</span></div>
+        <div class="scan-stage">
+          <div class="scan-panel" id="scan-mesh-panel">
+            <model-viewer id="scan-model" alt="The supplied photogrammetry scan. Drag to rotate, use arrow keys when focused, and scroll or pinch to zoom." camera-controls touch-action="pan-y" camera-orbit="15deg 80deg 105%" min-camera-orbit="auto 5deg 25%" max-camera-orbit="auto 175deg 300%" field-of-view="30deg" shadow-intensity="0.6" shadow-softness="1" exposure="1" environment-image="neutral" loading="eager" interaction-prompt="none" aria-describedby="scan-status"></model-viewer>
+          </div>
+          <div class="scan-loading"><span>Loading the 3D scan…</span><button type="button" hidden>Try again</button></div>
+        </div>
+        <div class="model-toolbar">
+          <div class="model-help"><p id="scan-status" role="status">Loading your scanned model…</p><a id="scan-download" href="assets/models/3Dscanmodel.glb?v=f74ed912b523" download>Download scan / GLB · 10 MB</a></div>
+          <div class="model-controls" aria-label="3D reconstruction view controls"><button id="scan-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><button id="scan-zoom-in" type="button" aria-label="Zoom in" disabled>+</button><button id="scan-reset" type="button" disabled>Reset view</button></div>
+        </div>
+        <noscript>Enable JavaScript to explore the 3D reconstruction, or download the scan below.</noscript>
+      </div><div class="project-copy"><p class="eyebrow">EXERCISE 02 / 10 SEP 2026</p><h2 class="scan-title">IMAGE-BASED<br>MODELLING &amp;<br>RENDERING</h2><p>I reconstructed a lamp from 265 photographs using RealityScan in mask mode. I kept the aperture constant and used bright, consistent lighting. This allowed me to use a low ISO to reduce image noise and a fast shutter speed to capture sharp images with minimal motion blur.</p><dl class="project-facts"><div><dt>CAPTURE</dt><dd>265 photographs</dd></div></dl></div></article>
+      <section class="scan-cleanup reveal" aria-labelledby="scan-cleanup-title">
+        <div class="scan-cleanup-heading">
+          <div><p class="eyebrow">THE PROCESS / MESH CLEANUP</p><h3 id="scan-cleanup-title">BEFORE &amp; AFTER.</h3></div>
+          <p>The lamp’s thin geometry was difficult to reconstruct, leaving the scanned mesh uneven and bumpy. I cleaned it up in Blender, using the smoothing tool to refine the surface. There was not enough scan data to repair the lamp’s head, so I remodelled it manually. The images below compare the original scan with the cleaned model.</p>
+        </div>
+        <div class="scan-cleanup-grid">
+          <figure class="scan-cleanup-figure">
+            <a class="scan-cleanup-image" href="assets/images/scan-before-cleanup.png" target="_blank" rel="noopener" aria-label="View the scan before cleanup at full size (opens in a new tab)"><img src="assets/images/scan-before-cleanup.png" width="517" height="777" alt="The original lamp scan, with uneven surfaces and incomplete geometry around the head." loading="lazy" decoding="async"></a>
+            <figcaption><span>01 / BEFORE CLEANUP</span><a href="assets/images/scan-before-cleanup.png" target="_blank" rel="noopener">View full size <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <figure class="scan-cleanup-figure">
+            <a class="scan-cleanup-image" href="assets/images/scan-after-cleanup.png" target="_blank" rel="noopener" aria-label="View the scan after cleanup at full size (opens in a new tab)"><img src="assets/images/scan-after-cleanup.png" width="656" height="857" alt="The lamp after cleanup in Blender, with smoothed surfaces and a manually remodelled head." loading="lazy" decoding="async"></a>
+            <figcaption><span>02 / AFTER CLEANUP</span><a href="assets/images/scan-after-cleanup.png" target="_blank" rel="noopener">View full size <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="gaussian-splat" class="scan-process reveal" aria-labelledby="scan-splat-process-title">
+        <div class="scan-process-copy">
+          <p class="eyebrow">THE PROCESS / GAUSSIAN SPLATTING</p>
+          <h3 id="scan-splat-process-title">GAUSSIAN SPLAT</h3>
+          <p>For the Gaussian splat, I used the original photographs without the masks generated by RealityScan. I aligned the images in the RealityScan desktop application and exported the alignment in COLMAP format. I then imported this data into Brush to generate the Gaussian splat scene locally.</p>
+          <p>Explore the scene in the interactive viewer. Drag to orbit, scroll or pinch to zoom, and right-drag or use two fingers to pan.</p>
+        </div>
+        <div class="scan-workbench" data-capture="splat" role="group" aria-label="Interactive Gaussian splat">
+          <div class="model-heading"><span>GAUSSIAN SPLAT</span><span>BRUSH / COLMAP</span></div>
+          <div class="scan-stage">
+            <div class="scan-panel" id="scan-splat-panel"><div class="scan-canvas"></div></div>
+            <div class="scan-loading"><span>Loading the Gaussian splat…</span><button type="button" hidden>Try again</button></div>
+          </div>
+          <div class="model-toolbar">
+            <div class="model-help"><p id="splat-status" role="status">Loading the Gaussian splat…</p><a href="assets/models/Gaussiansplat.ply" download>Download splat / PLY · 71 MB</a></div>
+            <div class="model-controls" aria-label="Gaussian splat view controls"><button id="splat-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><button id="splat-zoom-in" type="button" aria-label="Zoom in" disabled>+</button><button id="splat-reset" type="button" disabled>Reset view</button></div>
+          </div>
+          <noscript>Enable JavaScript to explore the Gaussian splat, or download the PLY file below.</noscript>
+        </div>
+      </section>
+      <nav class="page-navigation" aria-label="Exercise 2 navigation"><a href="#contents">Contents</a><span>EXERCISE 02</span></nav></section>
+
+    <section id="light" class="project-page project-page--dark" aria-label="Exercise 3: Lighting fundamentals">
+      <article class="project light light--render reveal">
+        <div class="section-meta"><span>EXERCISE 03 / 17 SEP 2026 / LIGHTING FUNDAMENTALS</span><span>BLENDER &amp; UNITY HDRP</span></div>
+        <div class="light-render-layout">
+          <div class="light-render-copy">
+            <p class="eyebrow">THE PROCESS / TWO AREA LIGHTS</p>
+            <h2>LIGHTING<br>SETUP</h2>
+            <p>I used a two-point lighting setup with two area lights: an edge light to define the outline of the object and a fill light to illuminate the shadowed areas. I used the same lighting arrangement for both the ray-traced render in Blender and the rasterized render in Unity HDRP.</p>
+            
+            
+          </div>
+          <figure class="light-render-figure light-setup-figure">
+            <a class="light-render-image" href="assets/images/lighting-setup-blender.png" target="_blank" rel="noopener" aria-label="View the lighting setup at full size (opens in a new tab)">
+              <img src="assets/images/lighting-setup-blender.png" width="607" height="535" alt="Blender viewport showing the lamp, camera, and two area lights: a large rectangular light above the object and a second light to the side." loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>TWO AREA LIGHTS / BLENDER SETUP</span><a href="assets/images/lighting-setup-blender.png" target="_blank" rel="noopener">View full size</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <section class="render-comparison reveal" aria-labelledby="render-comparison-title">
+        <div class="render-comparison-heading">
+          <div><p class="eyebrow">THE RESULTS / TWO RENDERING METHODS</p><h3 id="render-comparison-title">RAY TRACING &amp;<br>RASTERIZATION</h3></div>
+          <p>The same scanned object and lighting arrangement, rendered in Blender and Unity HDRP. Compare the surface reflections, shadows, and overall appearance in the two results.</p>
+        </div>
+        <div class="render-comparison-grid">
+          <figure class="render-result">
+            <div class="render-result-heading"><h4>RAY-TRACED</h4><span>BLENDER</span></div>
+            <a class="render-result-image" href="assets/images/blender-raytraced-render.png" target="_blank" rel="noopener" aria-label="View the Blender ray-traced render at full size (opens in a new tab)">
+              <img src="assets/images/blender-raytraced-render.png" width="822" height="1057" alt="Blender ray-traced render of the scanned lamp with a hat, a reflective head, and a shadow across the grey floor." loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>Ray-traced render in Blender.</span><a href="assets/images/blender-raytraced-render.png" target="_blank" rel="noopener">View full size</a></figcaption>
+          </figure>
+          <figure class="render-result">
+            <div class="render-result-heading"><h4>RASTERIZED</h4><span>UNITY HDRP</span></div>
+            <a class="render-result-image" href="assets/images/unity-hdrp-rasterized-render.png" target="_blank" rel="noopener" aria-label="View the Unity HDRP rasterized render at full size (opens in a new tab)">
+              <img src="assets/images/unity-hdrp-rasterized-render.png" width="610" height="630" alt="Unity HDRP rasterized render of the scanned lamp with a hat, a bright highlight on the head, and a shadow on the floor against a dark background." loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>Rasterized render in Unity HDRP.</span><a href="assets/images/unity-hdrp-rasterized-render.png" target="_blank" rel="noopener">View full size</a></figcaption>
+          </figure>
+        </div>
+      </section>
+      <nav class="page-navigation" aria-label="Exercise 3 navigation"><a href="#contents">Contents</a><span>EXERCISE 03</span></nav>
+    </section>
+
+    <section id="camera" class="project-page" aria-label="Exercise 4: Camera &amp; post-processing">
+      <article class="project expanded-study catalogue-project study-reversed reveal">
+        <figure class="camera-render-figure">
+          <a class="camera-render-image" href="assets/images/camera-postprocessing.png" target="_blank" rel="noopener" aria-label="View the camera and post-processing render at full size (opens in a new tab)">
+            <img src="assets/images/camera-postprocessing.png" width="735" height="645" alt="The scanned lamp wearing a hat, standing on a barrel in a warm, foggy street, with visible film grain and a blurred building in the background." loading="lazy" decoding="async">
+          </a>
+          <figcaption><span>PHYSICAL CAMERA / POST-PROCESSING</span><a href="assets/images/camera-postprocessing.png" target="_blank" rel="noopener">View full size</a></figcaption>
+        </figure>
+        <div class="project-copy camera-process-copy">
+          <p class="eyebrow">EXERCISE 04 / 24 SEP 2026</p>
+          <h2>CAMERA AND<br>POST PROCESSING</h2>
+          <p>I added film grain, fog, depth of field, and lens distortion to shape the atmosphere and appearance of the scene.</p>
+          <p>I used a physically based camera to control settings such as ISO and aperture. I set the aperture to f/1 to create a shallow depth of field, blurring the background and drawing attention to the lamp.</p>
+          <dl class="project-facts"><div><dt>CAMERA</dt><dd>Physically based</dd></div><div><dt>APERTURE</dt><dd>f/1 · Shallow depth of field</dd></div></dl>
+          
+          
+        </div>
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 4 navigation"><a href="#contents">Contents</a><span>EXERCISE 04</span></nav>
+    </section>
+
+    <section id="shader-graph" class="project-page" aria-label="Exercise 5: Raster pipeline &amp; Shader Graph">
+      <article class="project pixelization-process reveal">
+        <div class="pixelization-heading">
+          <div class="project-copy">
+            <p class="eyebrow">EXERCISE 05 / 08 OCT 2026</p>
+            <p class="assignment-name">The Raster Rendering Pipeline + Shader Tuning</p>
+            <h2>PIXELIZATION<br>SHADER</h2>
+          </div>
+          <div class="pixelization-note">
+            <p>The Floor node snaps screen coordinates into blocks, giving each block one colour.</p>
+            
+          </div>
+        </div>
+        <div class="pixelization-examples">
+          <figure class="pixelization-figure">
+            <a href="assets/images/pixelization-8px.png" target="_blank" rel="noopener" aria-label="View the 8-pixel shader example at full size (opens in a new tab)">
+              <img src="assets/images/pixelization-8px.png" width="1920" height="1080" alt="The scanned lamp rendered with fine 8 by 8 pixel blocks in Unity HDRP." loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>8 × 8 PX / FINE PIXELATION</span><a href="assets/images/pixelization-8px.png" target="_blank" rel="noopener">View full size</a></figcaption>
+          </figure>
+          <figure class="pixelization-figure">
+            <a href="assets/images/pixelization-16px.png" target="_blank" rel="noopener" aria-label="View the 16-pixel shader example at full size (opens in a new tab)">
+              <img src="assets/images/pixelization-16px.png" width="1920" height="1080" alt="The same lamp and camera view rendered with larger 16 by 16 pixel blocks in Unity HDRP." loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>16 × 16 PX / COARSE PIXELATION</span><a href="assets/images/pixelization-16px.png" target="_blank" rel="noopener">View full size</a></figcaption>
+          </figure>
+        </div>
+        <figure class="pixelization-figure pixelization-graph">
+          <h3>SHADER GRAPH OVERVIEW</h3>
+          <a href="assets/images/pixelization-graph-overview-v2.png" target="_blank" rel="noopener" aria-label="View the complete pixelization Shader Graph at full size (opens in a new tab)">
+            <img src="assets/images/pixelization-graph-overview-v2.png" width="1627" height="507" alt="Unity Shader Graph showing screen coordinates, pixel-block snapping, image-edge clamping, and camera-image sampling connected to the fragment output." loading="lazy" decoding="async">
+          </a>
+          <figcaption><span>UNITY HDRP / FULLSCREEN SHADER GRAPH</span><a href="assets/images/pixelization-graph-overview-v2.png" target="_blank" rel="noopener">View full size</a></figcaption>
+        </figure>
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 5 navigation"><a href="#contents">Contents</a><span>EXERCISE 05</span></nav>
+    </section>
+
+    <section id="shader-code" class="project-page" aria-label="Exercise 6: Shader programming">
+      <article class="project expanded-study catalogue-project study-reversed reveal">
+        <figure class="flag-animation" data-flag-animation>
+          <img src="assets/images/burning-flag-poster.png" data-animated-src="assets/images/burning-flag.gif" width="600" height="750" alt="A red flag waves on its pole, with a white stripe and a ragged, half-burned edge outlined in black and glowing orange." loading="lazy" decoding="async">
+          <figcaption><span>UNITY HDRP / 1-SECOND LOOP</span><button type="button" data-flag-toggle aria-pressed="false" hidden>Play animation</button><a href="assets/images/burning-flag.gif" target="_blank" rel="noopener">Open GIF</a></figcaption>
+        </figure>
+        <div class="project-copy">
+          <p class="eyebrow">EXERCISE 06 / 15 + 22 OCT 2026</p>
+          <p class="assignment-name">Shader programming</p>
+          <h2>HALF-BURNED<br>FLAG</h2>
+          <p>Inspired by <a class="process-source-link" href="https://github.com/adrian-miasik/unity-shaders" target="_blank" rel="noopener">Adrian Miasik’s Unity shader collection</a>, I combined vertex displacement with a two-tone dissolve effect. The vertex shader animates the flag’s geometry, while the dissolve effect creates a glowing, charred edge to give the flag a half-burned appearance.</p>
+          <dl class="project-facts"><div><dt>TECHNIQUE</dt><dd>Vertex waves + dissolve</dd></div><div><dt>IMPLEMENTATION</dt><dd>ShaderLab / HLSL code</dd></div></dl>
+          
+          
+        </div>
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 6 navigation"><a href="#contents">Contents</a><span>EXERCISE 06</span></nav>
+    </section>
+
+    <section id="optimization" class="project-page" aria-label="Exercise 7: Real-time optimization">
+      <article class="project lod-process reveal">
+        <header class="optimisation-intro">
+          <p class="eyebrow">EXERCISE 07 / 29 OCT 2026</p>
+          <h2>Real Time Graphics Optimizations</h2>
+          <p class="optimisation-intro-copy">For optimisation, I created LOD groups, marked non-moving objects as Static, enabled GPU instancing on the shaders, and baked lightmaps.</p>
+        </header>
+        <section class="optimisation-results optimisation-overview" aria-labelledby="overall-results-title">
+          <div class="optimisation-results-heading">
+            <div><p class="eyebrow">ALL OPTIMISATIONS COMBINED</p><h3 id="overall-results-title">BEFORE &amp; AFTER</h3></div>
+            <p>The original scene compared with the final version using LOD groups, static objects, GPU instancing and baked lightmaps.</p>
+          </div>
+          <div class="optimisation-legend" aria-label="Chart legend"><span><i class="before-swatch" aria-hidden="true"></i>Without optimisation</span><span><i class="after-swatch" aria-hidden="true"></i>All optimisations</span></div>
+          <div class="optimisation-charts">
+            <section class="metric-chart" aria-labelledby="overall-vertices-title">
+              <div class="metric-chart-heading"><h4 id="overall-vertices-title">Vertices</h4><span>Lower is better</span></div>
+              <p class="metric-change">93.5%<span>fewer vertices</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>12.9M</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 92.142857%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>All enabled</span><strong>838.5K</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 5.989286%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>7M</span><span>14M vertices</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="overall-results-dialog" aria-label="View statistics screenshots for the vertex comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="overall-fps-title">
+              <div class="metric-chart-heading"><h4 id="overall-fps-title">Frame rate</h4><span>Higher is better</span></div>
+              <p class="metric-change">149.7%<span>higher FPS</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>15.7 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 34.888889%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>All enabled</span><strong>39.2 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 87.111111%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>22.5</span><span>45 FPS</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="overall-results-dialog" aria-label="View statistics screenshots for the frame rate comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="overall-thread-title">
+              <div class="metric-chart-heading"><h4 id="overall-thread-title">CPU render thread</h4><span>Lower is better</span></div>
+              <p class="metric-change">17.9%<span>less render-thread time</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>5.6 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 93.333333%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>All enabled</span><strong>4.6 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 76.666667%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>3</span><span>6 ms</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="overall-results-dialog" aria-label="View statistics screenshots for the CPU render-thread comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+          </div>
+        </section>
+        <div class="optimisation-methods">
+        <details class="optimisation-method" id="lod-group-method">
+          <summary><span>LOD Group</span><span class="method-toggle" aria-hidden="true"></span></summary>
+          <div class="optimisation-method-content">
+        <div class="lod-demo" data-lod-demo>
+          <figure class="lod-viewer">
+            <a data-lod-image-link href="assets/images/lod0.png" target="_blank" rel="noopener" aria-label="View LOD0 full size (opens in a new tab)"><img data-lod-image src="assets/images/lod0.png" width="480" height="720" alt="LOD0: high-detail wireframe of the scanned lamp." loading="lazy" decoding="async"></a>
+            <figcaption><span data-lod-badge>LOD0</span><span>SAME SCALE / CHANGING DETAIL</span></figcaption>
+          </figure>
+          <div class="lod-controls">
+            <div class="lod-status" aria-live="polite" aria-atomic="true"><h3 data-lod-name>LOD0</h3></div>
+            <div class="lod-process-copy">
+              <p>My first optimisation was to create three levels of detail (LODs) for my 3D object. I used Unity’s LOD Group component to switch to simpler meshes as the object appears smaller on screen, reducing the geometry rendered at a distance.</p>
+              <p>I also marked non-moving objects as Static, allowing Unity to precompute information for supported systems and reduce work at runtime.</p>
+            </div>
+            <label class="lod-distance-label" for="lod-distance">Viewing distance</label>
+            <div class="lod-slider" style="--distance-position: 16.6667%">
+              <output for="lod-distance" data-lod-distance>5.0 m</output>
+              <input id="lod-distance" type="range" min="0" max="30" step="0.1" value="5" aria-describedby="lod-distance-note" aria-valuetext="5 metres, LOD0, high detail">
+            </div>
+            <div class="lod-distance-scale" aria-hidden="true"><span>0 m</span><span>10 m</span><span>20 m</span><span>30 m</span></div>
+            <div class="lod-presets" role="group" aria-label="Select a level of detail">
+              <button type="button" data-lod-preset="0" aria-pressed="true"><strong>LOD0</strong><span>Near</span></button>
+              <button type="button" data-lod-preset="1" aria-pressed="false"><strong>LOD1</strong><span>Middle</span></button>
+              <button type="button" data-lod-preset="2" aria-pressed="false"><strong>LOD2</strong><span>Far</span></button>
+            </div>
+            <p class="lod-detail-description" data-lod-description>Up close, a dense mesh preserves the fine details.</p>
+            <p class="lod-distance-note" id="lod-distance-note">Slide farther away to simplify the mesh. Distances are illustrative; the images stay at the same scale.</p>
+          </div>
+        </div>
+        <section class="optimisation-results" aria-labelledby="optimisation-results-title">
+          <div class="optimisation-results-heading">
+            <div><p class="eyebrow">LOD + STATIC OPTIMISATION</p><h3 id="optimisation-results-title">THE RESULTS</h3></div>
+            <p>With LODs and static optimisation enabled, the captured scene used fewer vertices and ran at a higher frame rate.</p>
+          </div>
+          <div class="optimisation-legend" aria-label="Chart legend"><span><i class="before-swatch" aria-hidden="true"></i>Without optimisation</span><span><i class="after-swatch" aria-hidden="true"></i>With LOD + Static</span></div>
+          <div class="optimisation-charts">
+            <section class="metric-chart" aria-labelledby="vertices-chart-title">
+              <div class="metric-chart-heading"><h4 id="vertices-chart-title">Vertices</h4><span>Lower is better</span></div>
+              <p class="metric-change">85.3%<span>fewer vertices</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>12.9M</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 92.142857%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>LOD + Static</span><strong>1.9M</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 13.571429%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>7M</span><span>14M vertices</span></div>
+              <button type="button" class="metric-chart-open" data-results-open aria-label="View statistics screenshots for the vertex comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="fps-chart-title">
+              <div class="metric-chart-heading"><h4 id="fps-chart-title">Frame rate</h4><span>Higher is better</span></div>
+              <p class="metric-change">61.1%<span>higher FPS</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>15.7 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 52.333333%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>LOD + Static</span><strong>25.3 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 84.333333%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>15</span><span>30 FPS</span></div>
+              <button type="button" class="metric-chart-open" data-results-open aria-label="View statistics screenshots for the frame rate comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="render-thread-chart-title">
+              <div class="metric-chart-heading"><h4 id="render-thread-chart-title">CPU render thread</h4><span>Lower is better</span></div>
+              <p class="metric-change">12.5%<span>less render-thread time</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Without</span><strong>5.6 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 93.333333%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>LOD + Static</span><strong>4.9 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 81.666667%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>3</span><span>6 ms</span></div>
+              <button type="button" class="metric-chart-open" data-results-open aria-label="View statistics screenshots for the CPU render-thread comparison">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+          </div>
+        </section>
+          </div>
+        </details>
+        <details class="optimisation-method" id="baked-lighting-method">
+          <summary><span>Baked lighting</span><span class="method-toggle" aria-hidden="true"></span></summary>
+          <div class="optimisation-method-content">
+        <section class="optimisation-results shadow-process" aria-labelledby="shadow-title">
+          <div class="optimisation-results-heading">
+            <div><p class="eyebrow">OPTIMISATION / BAKED SHADOWS</p><h3 id="shadow-title">REALTIME<br>VS. BAKED</h3></div>
+            <p>I tested baked shadows as another optimisation and compared them with realtime shadows. These captures show the differences in visual quality and performance.</p>
+          </div>
+          <div class="shadow-quality">            <figure><button type="button" data-results-open="shadow-quality-dialog" aria-label="Enlarge the realtime and baked shadow comparison"><img src="assets/images/shadows-realtime-quality.png" width="467" height="441" alt="Realtime shadows: narrow shadows from the lamp stems and dark pools of shadow behind the bases." loading="lazy" decoding="async"></button><figcaption><span>REALTIME SHADOWS</span><span>Enlarge ↗</span></figcaption></figure>
+            <figure><button type="button" data-results-open="shadow-quality-dialog" aria-label="Enlarge the baked and realtime shadow comparison"><img src="assets/images/shadows-baked-quality.png" width="480" height="462" alt="Baked shadows: softer shadows around the lamp bases and stems, with a different overall lighting appearance." loading="lazy" decoding="async"></button><figcaption><span>BAKED SHADOWS</span><span>Enlarge ↗</span></figcaption></figure>
+          </div>
+          <p class="shadow-quality-note">The baked capture shows softer shadows around the lamp bases and a different overall lighting appearance. The two captures have slightly different framing.</p>
+          <h4 class="shadow-performance-title">PERFORMANCE</h4>
+          <div class="optimisation-legend" aria-label="Shadow chart legend"><span><i class="before-swatch" aria-hidden="true"></i>Realtime shadows</span><span><i class="after-swatch" aria-hidden="true"></i>Baked shadows</span></div>
+          <div class="optimisation-charts">
+            <section class="metric-chart" aria-labelledby="shadow-vertices-title">
+              <div class="metric-chart-heading"><h4 id="shadow-vertices-title">Vertices</h4><span>Lower is better</span></div>
+              <p class="metric-change">55.9%<span>fewer vertices</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Realtime</span><strong>1.9M</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 95.000000%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Baked</span><strong>838.5K</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 41.925000%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>1M</span><span>2M</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="shadow-results-dialog" aria-label="View shadow statistics screenshots for vertices">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="shadow-fps-title">
+              <div class="metric-chart-heading"><h4 id="shadow-fps-title">Frame rate</h4><span>Higher is better</span></div>
+              <p class="metric-change">81.5%<span>higher FPS</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Realtime</span><strong>21.6 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 48.000000%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Baked</span><strong>39.2 FPS</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 87.111111%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>22.5 FPS</span><span>45 FPS</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="shadow-results-dialog" aria-label="View shadow statistics screenshots for frame rate">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+            <section class="metric-chart" aria-labelledby="shadow-thread-title">
+              <div class="metric-chart-heading"><h4 id="shadow-thread-title">CPU render thread</h4><span>Lower is better</span></div>
+              <p class="metric-change">25.8%<span>less render-thread time</span></p>
+              <div class="metric-bars">
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Realtime</span><strong>6.2 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar before-bar" style="--bar-width: 88.571429%"></div></div></div>
+                <div class="metric-bar-row"><div class="metric-bar-label"><span>Baked</span><strong>4.6 ms</strong></div><div class="metric-bar-track" aria-hidden="true"><div class="metric-bar after-bar" style="--bar-width: 65.714286%"></div></div></div>
+              </div>
+              <div class="metric-axis" aria-hidden="true"><span>0</span><span>3.5 ms</span><span>7 ms</span></div>
+              <button type="button" class="metric-chart-open" data-results-open="shadow-results-dialog" aria-label="View shadow statistics screenshots for cpu render thread">View screenshots <span aria-hidden="true">↗</span></button>
+            </section>
+          </div>
+          <p class="shadow-extra-results">The reported shadow caster count also fell from <strong>202 to 0</strong>, while batches dropped from <strong>369 to 151</strong>.</p>
+        </section>
+          </div>
+        </details>
+        </div>
+        
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 7 navigation"><a href="#contents">Contents</a><span>EXERCISE 07</span></nav>
+    </section>
+
+    <section id="environment" class="project-page" aria-label="Exercise 8: Image-based lighting">
+      <article class="project hdri-process reveal">
+        <div class="hdri-intro">
+          <div class="project-copy">
+            <p class="eyebrow">EXERCISE 08 / 05 NOV 2026</p>
+            <h2>IMAGE-BASED<br>LIGHTING</h2>
+            <p>I downloaded the <a href="https://polyhaven.com/a/aarfontein_dirt_road" target="_blank" rel="noopener">Aarfontein Dirt Road HDRI from Poly Haven</a> in HDR format and set it up in Unity. The result below shows my scanned object in the environment, with the surroundings reflected in its surface.</p>
+          </div>
+          <figure class="hdri-unity-result">
+            <a href="assets/images/hdri-unity.png" target="_blank" rel="noopener" aria-label="View the Unity HDRI result full size (opens in a new tab)"><img src="assets/images/hdri-unity.png" width="551" height="532" alt="The scanned lamp in Unity, reflecting the bright sky and dirt-road environment on its glossy surface." loading="lazy" decoding="async"></a>
+            <figcaption>THE RESULT / UNITY</figcaption>
+          </figure>
+        </div>
+        <section class="hdri-source" aria-labelledby="hdri-source-title">
+          <div class="hdri-source-heading"><div><h3 id="hdri-source-title">AARFONTEIN DIRT ROAD</h3></div><a class="text-button" href="assets/images/aarfontein_dirt_road_2k.hdr" download>Download original .hdr <span aria-hidden="true">↓</span></a></div>
+          <div class="hdri-preview" data-hdri-preview="assets/images/aarfontein_dirt_road_2k.hdr">
+            <div class="hdri-panorama">
+              <img src="assets/images/hdri-panorama-preview.jpg" width="1024" height="512" alt="Full equirectangular panorama of Aarfontein Dirt Road: open sky, scrubland and a dirt track." loading="lazy">
+              <canvas hidden role="img" aria-label="Aarfontein Dirt Road HDR panorama, displayed with adjustable exposure."></canvas>
+            </div>
+            <div class="hdri-preview-controls">
+              <p data-hdri-status role="status" hidden></p>
+              <div class="hdri-exposure" hidden><label for="hdri-exposure">Exposure</label><input id="hdri-exposure" type="range" min="-4" max="4" step="0.1" value="0" disabled><output for="hdri-exposure">0.0 EV</output></div>
+            </div>
+          </div>
+        </section>
+        
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 8 navigation"><a href="#contents">Contents</a><span>EXERCISE 08</span></nav>
+    </section>
+
+    <section id="analysis" class="project-page" aria-label="Exercise 9: Analysis of 3D objects">
+      <article class="project analysis-process reveal">
+        <header class="analysis-heading"><p class="eyebrow">EXERCISE 09 / 12 NOV 2026</p><h2>INSIDE<br>THE MESH.</h2><p>I chose two methods to explore my scanned lamp: mesh quality analysis and voxelisation. Both are implemented directly in this website using Three.js and code developed with AI assistance, allowing visitors to interact with the results.</p></header>
+        <section class="analysis-study" data-quality aria-labelledby="quality-title">
+          <div class="analysis-study-heading"><div><p class="eyebrow">01 / MESH QUALITY</p><h3 id="quality-title">MESH QUALITY ANALYSIS</h3></div><p>For the first method, I used AI-assisted code to calculate each triangle’s area, aspect ratio and minimum angle. Area shows differences in triangle size, while aspect ratio indicates how stretched a triangle is. A small minimum angle can reveal thin or nearly collapsed triangles. Three.js displays these measurements as colour-coded heatmaps. Visitors can switch between metrics, rotate and zoom the model, and dim unflagged triangles to explore regions that may need attention.</p></div>
+          <div class="analysis-workbench">
+            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive mesh quality heatmap. Drag to orbit and scroll to zoom. Keyboard: arrow keys rotate, plus and minus zoom, Home resets."></div><p class="analysis-status" role="status">Loading mesh analysis…</p></div>
+            <div class="analysis-controls">
+              <div class="analysis-metrics" role="group" aria-label="Mesh quality metric"><button type="button" data-metric="area" aria-pressed="true" disabled>Triangle area</button><button type="button" data-metric="aspect" aria-pressed="false" disabled>Aspect ratio</button><button type="button" data-metric="angle" aria-pressed="false" disabled>Minimum angle</button></div>
+              <p class="analysis-metric-description" data-metric-description>Metrics are calculated from the original mesh after applying its object transforms.</p>
+              <div class="analysis-legend" aria-label="Heatmap colour scale"><div aria-hidden="true"></div><p><span data-legend-low>Small</span><span data-legend-high>Large</span></p></div>
+              <p class="analysis-summary" data-metric-summary aria-live="polite"></p>
+              <label class="analysis-highlight"><input type="checkbox" data-highlight disabled> Dim unflagged triangles</label>
+            </div>
+          </div>
+        </section>
+        <section class="analysis-study" data-voxels aria-labelledby="voxel-title">
+          <div class="analysis-study-heading"><div><p class="eyebrow">02 / SURFACE VOXELISATION</p><h3 id="voxel-title">VOXELISATION</h3></div><p>For the second method, I used AI-assisted code to convert the same model’s surface into five voxel resolutions. The slider shows how coarse grids simplify the lamp’s silhouette, while finer grids preserve more of its thin geometry. Three.js renders the occupied cells as cubes. An explosion and reconstruction animation separates the cubes and returns them to their original positions, making the structure easier to explore.</p></div>
+          <div class="analysis-workbench">
+            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive voxel version of the scanned lamp. Arrow keys rotate, plus and minus zoom, Home resets the camera."></div><p class="analysis-status" role="status">Loading voxel grids…</p></div>
+            <div class="analysis-controls voxel-controls">
+              <label for="voxel-resolution">Voxel resolution</label><output for="voxel-resolution">40³ grid</output>
+              <input id="voxel-resolution" type="range" min="0" max="4" step="1" value="2" disabled>
+              <div class="voxel-ticks" aria-hidden="true"><span>16</span><span>24</span><span>40</span><span>64</span><span>96</span></div>
+              <div class="analysis-actions"><button type="button" data-explode disabled>Explode</button><button type="button" data-reconstruct disabled>Reconstruct</button><button type="button" data-cycle disabled>Play full cycle</button><button type="button" data-reset-voxels disabled>Reset view</button></div>
+              <p class="voxel-state" data-voxel-state>Reconstructed</p>
+            </div>
+          </div>
+        </section>
+        <noscript><p>The interactive analysis needs JavaScript.</p></noscript>
+        <figure class="exercise-video">
+          <iframe src="https://www.youtube-nocookie.com/embed/D6txlxOsRBQ" title="Video accompanying the final exercise" width="1280" height="720" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <figcaption><a href="https://youtu.be/D6txlxOsRBQ" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+      </article>
+      <nav class="page-navigation" aria-label="Exercise 9 navigation"><a href="#contents">Contents</a><span>EXERCISE 09</span></nav>
+    </section>
+
+    <section id="sources" class="sources-section reveal" aria-labelledby="sources-title">
+      <div class="sources-heading"><div><p class="eyebrow">REFERENCES &amp; CREDITS</p><h2 id="sources-title">SOURCES</h2></div><p>References, assets and tools used throughout this portfolio.</p></div>
+      <div class="sources-columns">
+        <div class="sources-group"><h3>References &amp; assets</h3><ul class="sources-list">
+            
+            <li><p class="source-context">EXERCISE 05</p><a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.3/manual/custom-post-processing-create-apply.html" target="_blank" rel="noopener">Unity HDRP: Custom post-processing<span aria-hidden="true">↗</span></a><p>Reference for integrating the fullscreen pixelization effect in HDRP.</p></li>
+            <li><p class="source-context">EXERCISE 06</p><a href="https://www.ronja-tutorials.com/post/015-wobble-displacement/" target="_blank" rel="noopener">Ronja: Vertex Displacement<span aria-hidden="true">↗</span></a><p>Wave-based vertex movement used as a reference for the flag animation.</p></li>
+            <li><p class="source-context">EXERCISE 06</p><a href="https://www.ronja-tutorials.com/post/038-dissolve/" target="_blank" rel="noopener">Ronja: Texture Dissolve<span aria-hidden="true">↗</span></a><p>Threshold clipping and a highlighted boundary, adapted for the burning flag.</p></li>
+            <li><p class="source-context">EXERCISE 06</p><a href="https://github.com/adrian-miasik/unity-shaders" target="_blank" rel="noopener">Adrian Miasik: Unity Shaders<span aria-hidden="true">↗</span></a><p>Shader collection reviewed for inspiration when combining vertex displacement and dissolve.</p></li>
+            <li><p class="source-context">EXERCISE 08</p><a href="https://polyhaven.com/a/aarfontein_dirt_road" target="_blank" rel="noopener">Poly Haven: Aarfontein Dirt Road<span aria-hidden="true">↗</span></a><p>HDR environment used in Unity. Created by Dario Barresi; licensed CC0.</p></li>
+            <li><p class="source-context">EXERCISE 09</p><a href="https://threejs.org/docs/pages/Box3.html#intersectsTriangle" target="_blank" rel="noopener">Three.js: Triangle–box intersection<span aria-hidden="true">↗</span></a><p>Tests whether a voxel cell intersects the mesh surface.</p></li>
+            <li><p class="source-context">EXERCISE 09</p><a href="https://threejs.org/docs/pages/InstancedMesh.html" target="_blank" rel="noopener">Three.js: InstancedMesh<span aria-hidden="true">↗</span></a><p>Renders the repeated voxel cubes with per-instance positions and colours.</p></li>
+        </ul></div>
+        <div class="sources-group"><h3>Tools &amp; workflow</h3><ul class="sources-list">
+            <li><p class="source-context">EXERCISE 02</p><a href="https://www.realityscan.com/" target="_blank" rel="noopener">RealityScan<span aria-hidden="true">↗</span></a><p>Photogrammetry, image masking and alignment for the scanned lamp.</p></li>
+            <li><p class="source-context">EXERCISES 02–03</p><a href="https://www.blender.org/" target="_blank" rel="noopener">Blender<span aria-hidden="true">↗</span></a><p>Mesh cleanup, remodelling the lamp head, lighting and ray-traced rendering.</p></li>
+            <li><p class="source-context">EXERCISE 02</p><a href="https://github.com/ArthurBrussee/brush" target="_blank" rel="noopener">Brush / Arthur Brussee<span aria-hidden="true">↗</span></a><p>Local Gaussian splat reconstruction from the photographs and camera alignment.</p></li>
+            <li><p class="source-context">EXERCISE 02</p><a href="https://colmap.github.io/format.html" target="_blank" rel="noopener">COLMAP format<span aria-hidden="true">↗</span></a><p>Camera and reconstruction format exported from RealityScan for the Brush workflow.</p></li>
+            <li><p class="source-context">EXERCISES 03–08</p><a href="https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.3/manual/index.html" target="_blank" rel="noopener">Unity / High Definition Render Pipeline<span aria-hidden="true">↗</span></a><p>Rendering, camera effects, shaders, optimisation and image-based lighting.</p></li>
+        </ul></div>
+      </div>
+      <details class="sources-web-credits"><summary>Website credits</summary><ul class="sources-list">
+            <li><p class="source-context">3D MODEL VIEWER</p><a href="https://modelviewer.dev/" target="_blank" rel="noopener">〈model-viewer〉<span aria-hidden="true">↗</span></a><p>Interactive display of the scanned model. Apache 2.0.</p></li>
+            <li><p class="source-context">GAUSSIAN SPLAT VIEWER</p><a href="https://sparkjs.dev/docs/" target="_blank" rel="noopener">Spark<span aria-hidden="true">↗</span></a><p>Gaussian splat rendering in the browser. MIT.</p></li>
+            <li><p class="source-context">WEB GRAPHICS</p><a href="https://threejs.org/" target="_blank" rel="noopener">Three.js<span aria-hidden="true">↗</span></a><p>3D rendering support and loading the HDR panorama. MIT.</p></li>
+            <li><p class="source-context">TYPOGRAPHY</p><a href="https://befonts.com/karvest-font.html" target="_blank" rel="noopener">Karvest / Productype<span aria-hidden="true">↗</span></a><p>Display typeface, supplied under a personal-use demo licence.</p></li>
+      </ul></details>
+      <div class="ai-declaration" aria-labelledby="ai-declaration-title">
+        <h3 id="ai-declaration-title">AI declaration</h3>
+        <p>This website, including its interactive features, was developed collaboratively with AI. AI was also used to correct the grammar of the written text.</p>
+      </div>
+      <a class="text-button sources-back" href="#contents">Back to contents <span aria-hidden="true">↑</span></a>
+    </section>
+  </main>
+  <dialog id="results-dialog" class="results-dialog" aria-labelledby="results-dialog-title">
+    <div class="dialog-top"><span class="eyebrow">LOD + STATIC OPTIMISATION</span><button type="button" data-results-close aria-label="Close statistics screenshots">✕</button></div>
+    <h2 id="results-dialog-title">THE STATISTICS</h2>
+    <div class="optimisation-evidence">
+      <figure><img src="assets/images/optimisation-before.png" width="376" height="280" alt="Unity statistics without optimisation: 15.7 FPS, 12.9 million vertices, and 5.6 ms CPU render-thread time." loading="lazy"><figcaption>WITHOUT OPTIMISATION</figcaption></figure>
+      <figure><img src="assets/images/optimisation-after.png" width="372" height="282" alt="Unity statistics with LOD and static optimisation: 25.3 FPS, 1.9 million vertices, and 4.9 ms CPU render-thread time." loading="lazy"><figcaption>WITH LOD + STATIC</figcaption></figure>
+    </div>
+  </dialog>
+  
+  <dialog id="shadow-results-dialog" class="results-dialog" aria-labelledby="shadow-results-title">
+    <div class="dialog-top"><span class="eyebrow">REALTIME VS. BAKED SHADOWS</span><button type="button" data-results-close aria-label="Close shadow statistics">✕</button></div>
+    <h2 id="shadow-results-title">THE STATISTICS</h2>
+    <div class="optimisation-evidence">
+      <figure><img src="assets/images/shadows-realtime-stats.png" width="365" height="277" alt="Realtime shadow statistics: 21.6 FPS, 1.9 million vertices, 6.2 ms CPU render-thread time, 369 batches and 202 shadow casters." loading="lazy"><figcaption>REALTIME SHADOWS</figcaption></figure>
+      <figure><img src="assets/images/shadows-baked-stats.png" width="372" height="277" alt="Baked shadow statistics: 39.2 FPS, 838.5 thousand vertices, 4.6 ms CPU render-thread time, 151 batches and zero shadow casters." loading="lazy"><figcaption>BAKED SHADOWS</figcaption></figure>
+    </div>
+  </dialog>
+  <dialog id="shadow-quality-dialog" class="results-dialog shadow-quality-dialog" aria-labelledby="shadow-quality-title">
+    <div class="dialog-top"><span class="eyebrow">REALTIME VS. BAKED SHADOWS</span><button type="button" data-results-close aria-label="Close shadow quality comparison">✕</button></div>
+    <h2 id="shadow-quality-title">SHADOW QUALITY</h2>
+    <div class="optimisation-evidence">
+      <figure><img src="assets/images/shadows-realtime-quality.png" width="467" height="441" alt="Realtime shadows on the floor around the scanned lamps." loading="lazy"><figcaption>REALTIME SHADOWS</figcaption></figure>
+      <figure><img src="assets/images/shadows-baked-quality.png" width="480" height="462" alt="Baked shadows on the floor around the scanned lamps." loading="lazy"><figcaption>BAKED SHADOWS</figcaption></figure>
+    </div>
+  </dialog>
+  <dialog id="overall-results-dialog" class="results-dialog" aria-labelledby="overall-results-title-dialog">
+    <div class="dialog-top"><span class="eyebrow">ALL OPTIMISATIONS COMBINED</span><button type="button" data-results-close aria-label="Close statistics screenshots">✕</button></div>
+    <h2 id="overall-results-title-dialog">THE STATISTICS</h2>
+    <div class="optimisation-evidence">
+      <figure><img src="assets/images/optimisation-before.png" width="376" height="280" alt="Unity statistics without optimisation: 15.7 FPS, 12.9 million vertices, and 5.6 ms CPU render-thread time." loading="lazy"><figcaption>WITHOUT OPTIMISATION</figcaption></figure>
+      <figure><img src="assets/images/shadows-baked-stats.png" width="372" height="277" alt="Unity statistics with all optimisations enabled: 39.2 FPS, 838.5 thousand vertices, and 4.6 ms CPU render-thread time." loading="lazy"><figcaption>ALL OPTIMISATIONS ENABLED</figcaption></figure>
+    </div>
+  </dialog>
+</body>
+</html>

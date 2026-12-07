@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { triangleMetrics } from './mesh-metrics.mjs';
+const near=(a,b)=>assert(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+const equilateral=triangleMetrics([0,0,0],[1,0,0],[.5,Math.sqrt(3)/2,0]);
+near(equilateral[0],Math.sqrt(3)/4);near(equilateral[1],1);near(equilateral[2],60);
+const right=triangleMetrics([0,0,0],[3,0,0],[0,4,0]);
+near(right[0],6);near(right[1],25*Math.sqrt(3)/24);near(right[2],Math.atan2(3,4)*180/Math.PI);
+const scaled=triangleMetrics([0,0,0],[6,0,0],[0,8,0]);
+near(scaled[0],4*right[0]);near(scaled[1],right[1]);near(scaled[2],right[2]);
+assert.deepEqual(triangleMetrics([0,0,0],[1,0,0],[2,0,0]),[0,Infinity,0]);
+const skinny=triangleMetrics([0,0,0],[1,0,0],[.5,.000001,0]);
+assert(skinny[1]>100000 && skinny[2]<.001);
+console.log('PASS: equilateral, 3-4-5, scaling, degenerate and skinny triangles');
