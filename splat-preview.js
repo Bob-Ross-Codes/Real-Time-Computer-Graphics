@@ -2,7 +2,14 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { SparkRenderer, SplatMesh } from './vendor/spark.module.js';
 
-export async function createSplatViewer(container, onProgress, onError) {
+export async function createSplatViewer(container, onProgress, onError, signal) {
+  // Resolve from this module so GitHub Pages repository subpaths are preserved.
+  const url = new URL('./assets/models/gaussian-splat.spz', import.meta.url);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Gaussian splat request failed: HTTP ${response.status}`);
+  const fileBytes = await response.arrayBuffer();
+  signal?.throwIfAborted();
+  onProgress('Preparing the interactive Gaussian splat…');
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setClearColor(0x000000, 0);
@@ -23,7 +30,8 @@ export async function createSplatViewer(container, onProgress, onError) {
   const spark = new SparkRenderer({ renderer });
   scene.add(spark);
   const splats = new SplatMesh({
-    url: 'assets/models/Gaussiansplat.ply',
+    fileBytes,
+    fileName: 'gaussian-splat.spz',
     lod: false,
     onProgress: event => onProgress(event.lengthComputable ? `Loading Gaussian splat · ${Math.round(event.loaded / event.total * 100)}%` : 'Loading Gaussian splat…'),
   });
@@ -71,7 +79,10 @@ export async function createSplatViewer(container, onProgress, onError) {
     camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(orbit));
     controls.update();
   });
+  let disposed = false;
   function dispose() {
+    if (disposed) return;
+    disposed = true;
     renderer.setAnimationLoop(null);
     observer.disconnect();
     controls.dispose();
@@ -80,21 +91,33 @@ export async function createSplatViewer(container, onProgress, onError) {
     renderer.dispose();
     canvas.remove();
   }
+  let abortHandler;
   try {
-    await splats.initialized;
+    const aborted = new Promise((_, reject) => {
+      abortHandler = () => reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+      signal?.addEventListener('abort', abortHandler, { once: true });
+    });
+    signal?.throwIfAborted();
+    await Promise.race([splats.initialized, aborted]);
     resize();
     reset();
     return {
       zoom, reset, dispose,
       setActive(value) {
+        if (disposed) return;
         if (active === value) return;
         active = value;
         resize();
-        renderer.setAnimationLoop(value ? () => renderer.render(scene, camera) : null);
+        renderer.setAnimationLoop(value ? () => {
+          try { renderer.render(scene, camera); }
+          catch (error) { renderer.setAnimationLoop(null); onError(error); }
+        } : null);
       },
     };
   } catch (error) {
     dispose();
     throw error;
+  } finally {
+    signal?.removeEventListener('abort', abortHandler);
   }
 }

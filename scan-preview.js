@@ -13,18 +13,22 @@
     let viewer;
     let visible = false;
     let progress = '';
+    let attempt = 0;
+    let controller;
+    let meshTimeout;
 
     function refresh() {
       const ready = state === 'ready';
+      workbench.dataset.state = state;
       overlay.hidden = ready;
       retry.hidden = state !== 'error';
       controls.forEach(button => button.disabled = !ready);
       panel.setAttribute('aria-busy', String(state === 'loading'));
-      message.textContent = state === 'error' ? 'The preview could not load.' : isMesh ? 'Loading the 3D scan…' : (progress || 'Loading the Gaussian splat…');
+      message.textContent = state === 'error' ? (isMesh ? 'Showing a still image of the reconstructed model.' : 'Showing a still image of the Gaussian splat.') : isMesh ? 'Loading the interactive 3D scan…' : (progress || 'Loading the interactive Gaussian splat…');
       status.textContent = ready
         ? (isMesh ? 'Drag to rotate. Scroll or pinch to zoom.' : 'Drag to orbit. Scroll to zoom. Right-drag to pan.')
-        : state === 'error' ? 'Try again, or download the original model below.'
-        : isMesh ? 'Loading your scanned model…' : 'Loading the splat. Larger captures can take a moment.';
+        : state === 'error' ? (isMesh ? 'The interactive view is unavailable. You can retry or download the model.' : 'The interactive view is unavailable. You can retry or download the splat.')
+        : 'Showing a still image while the interactive view loads.';
       viewer?.setActive(ready && visible && !document.hidden);
     }
 
@@ -34,32 +38,55 @@
       progress = '';
       refresh();
       if (isMesh) {
+        clearTimeout(meshTimeout);
+        meshTimeout = setTimeout(() => {
+          if (state !== 'loading') return;
+          state = 'error'; mesh.removeAttribute('src'); refresh();
+        }, 45000);
         mesh.src = 'assets/models/3Dscanmodel.glb?v=f74ed912b523';
-        setTimeout(() => {
-          if (!customElements.get('model-viewer')) { state = 'error'; refresh(); }
-        }, 15000);
         return;
       }
+      const currentAttempt = ++attempt;
+      controller?.abort();
+      controller = new AbortController();
+      const signal = controller.signal;
+      const fail = () => {
+        if (currentAttempt !== attempt) return;
+        state = 'error';
+        controller.abort();
+        viewer?.dispose();
+        viewer = undefined;
+        refresh();
+      };
+      const timeout = setTimeout(fail, 45000);
       try {
         viewer?.dispose();
         viewer = undefined;
         const { createSplatViewer } = await import('./splat-preview.js');
-        viewer = await createSplatViewer(workbench.querySelector('.scan-canvas'), value => {
+        signal.throwIfAborted();
+        const loaded = await createSplatViewer(workbench.querySelector('.scan-canvas'), value => {
+          if (currentAttempt !== attempt || signal.aborted) return;
           progress = value;
           message.textContent = value;
-        }, () => { state = 'error'; refresh(); });
+        }, fail, signal);
+        if (signal.aborted || currentAttempt !== attempt) { loaded.dispose(); return; }
+        viewer = loaded;
         state = 'ready';
       } catch (error) {
-        console.error('Gaussian splat preview:', error);
-        state = 'error';
+        if (currentAttempt !== attempt) return;
+        console.warn('Gaussian splat preview:', error);
+        fail();
+      } finally {
+        clearTimeout(timeout);
       }
       refresh();
     }
 
     if (isMesh) {
-      mesh.addEventListener('load', () => { state = 'ready'; mesh.interpolationDecay = motion.matches ? 0 : 50; refresh(); });
-      mesh.addEventListener('error', () => { state = 'error'; refresh(); });
-      document.querySelector('#model-viewer-library').addEventListener('error', () => { state = 'error'; refresh(); });
+      mesh.addEventListener('load', () => { if (state !== 'loading') return; clearTimeout(meshTimeout); state = 'ready'; mesh.interpolationDecay = motion.matches ? 0 : 50; refresh(); });
+      const meshFailed = () => { clearTimeout(meshTimeout); state = 'error'; refresh(); };
+      mesh.addEventListener('error', meshFailed);
+      document.querySelector('#model-viewer-library').addEventListener('error', meshFailed);
       motion.addEventListener('change', () => { mesh.interpolationDecay = motion.matches ? 0 : 50; });
     }
     retry.addEventListener('click', () => {

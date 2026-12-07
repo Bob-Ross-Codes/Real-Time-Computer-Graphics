@@ -4,13 +4,36 @@ A responsive, buildless course portfolio inspired by the supplied presentation a
 
 ## Preview
 
-Run `node server.mjs` in this folder and visit http://127.0.0.1:4173. No installation or build is required. Use this HTTP preview or GitHub Pages for the interactive model; browsers restrict JavaScript modules and model loading when opening `index.html` directly as a local file.
+Install the LTS version of [Node.js](https://nodejs.org/en/download) if it is not already installed. No npm packages or build step are needed.
+
+On Windows, double-click `START-WEBSITE.cmd` in this folder. Alternatively, on Windows, macOS or Linux, open a terminal in this folder and run:
+
+```sh
+node server.mjs
+```
+
+Open http://127.0.0.1:4173 in a current browser. Keep the terminal open while viewing; press Ctrl+C to stop the server. If port 4173 is already in use, close the previous preview server first.
+
+Do not open `index.html` directly: the interactive models need an HTTP server because browsers restrict module and model loading from local file URLs.
+
+## Sending the assignment to another computer
+
+Zip and send the entire `Website` folder, preserving the `assets` and `vendor` subfolders. The recipient must extract the ZIP first and follow the preview steps above. `START-WEBSITE.cmd` is the Windows launcher; `node server.mjs` works across platforms.
+
+- A current browser with WebGL2 and hardware acceleration is needed for the interactive 3D views. Every interactive visual has a still-image fallback: hero lamp, reconstructed scan, Gaussian splat, HDR panorama, mesh quality heatmap, and voxelisation.
+- Unity and Blender are not required to view the website. Include their projects separately only if submitting those source files as well.
+- The website's images, models, fonts and rendering libraries are bundled locally. Internet access is needed for the embedded YouTube video and external reference links. Install Node.js before viewing offline.
+- Include this README with the submission. The GitHub Pages link is also useful as a browser-only alternative that requires no local setup.
 
 ## GitHub Pages
 
+All fallback images are included in `assets/images/` and are visible before JavaScript runs. Successful rendering hides them; loading failures leave them visible. The scan and splat offer retry buttons, while the analysis panels advise reloading. The saved analysis views show triangle area and the reconstructed 40³ voxel grid; disabled controls and labels reflect those saved states. The scan, splat and analysis requests have 45-second loading limits. Screenshot assets are `hero-lamp.png`, `scan-model-preview.jpg`, `gaussian-splat-preview.jpg`, `hdri-panorama-preview.jpg`, `mesh-quality-preview.jpg`, and `voxel-preview.jpg`.
+
 Copy the contents of `Website` into the root of your GitHub repository. In repository Settings → Pages, choose **Deploy from a branch**, select your branch and **/(root)**, then save. All asset links are relative, so repository subpaths work. Keep `.nojekyll` alongside `index.html`. Alternatively, place these files in a `docs` folder and choose **/docs** as the Pages source.
 
-This mockup has not been published or connected to a GitHub repository.
+The published site is https://bob-ross-codes.github.io/Real-Time-Computer-Graphics/. This local folder is not connected to its Git repository, so local changes must be uploaded to the Pages source before they appear online.
+
+For the Gaussian splat fix, upload the revised `index.html`, `scan-preview.js`, `scan-preview.css`, and `splat-preview.js`, plus **both** `assets/models/gaussian-splat.spz` and `assets/images/gaussian-splat-preview.jpg`. The published `assets/models/Gaussiansplat.ply` URL returned 404 during diagnosis. The viewer now loads the 5.6 MB SPZ instead, which fits GitHub's 25 MiB browser-upload limit. Keep the exact lowercase filename. The 71 MB PLY is retained locally as the source but is no longer needed by the website.
 
 ## Exercise 5: pixelization shader
 
@@ -101,16 +124,17 @@ The hero sphere animates on canvas and can be paused. Animation respects reduced
 
 ## Exercise 2: interactive captures
 
-Exercise 2 opens the portfolio and displays the actual supplied files in separate viewers for 3D reconstruction and Gaussian splatting, using the existing cream/navy palette, muted green stage, and editorial layout. The GLB contains the full exported scene, including the revised single scan. Original source files in `../3D models/` are unchanged; identical copies are shipped in `assets/models/` so the `Website` folder remains self-contained.
+Exercise 2 opens the portfolio and displays the supplied scan in separate viewers for 3D reconstruction and Gaussian splatting, using the existing cream/navy palette, muted green stage, and editorial layout. The GLB contains the full exported scene, including the revised single scan. Original source files in `../3D models/` are unchanged; web assets are shipped in `assets/models/` so the `Website` folder remains self-contained.
 
 - `assets/models/3Dscanmodel.glb` (10.0 MB): loads when the viewer approaches the viewport.
-- `assets/models/Gaussiansplat.ply` (71.2 MB, 301,599 splats): loads when its dedicated viewer approaches the viewport, below the mesh cleanup comparison. This is the full capture, including its surroundings.
+- `assets/models/gaussian-splat.spz` (5.6 MB, 301,599 splats): a compressed web export of the full capture, including its surroundings. Generated with the bundled Spark `transcodeSpz`, preserving all splats and up to degree-3 spherical harmonics with 12 fractional position bits. It loads when its dedicated viewer approaches the viewport, below the mesh cleanup comparison.
+- `assets/images/gaussian-splat-preview.jpg` (59 KB): a still captured from the actual Gaussian renderer. It appears immediately, remains during loading, and stays visible if the model, JavaScript module, or WebGL viewer fails, or if loading takes more than 45 seconds. It also works without JavaScript.
 - `scan-preview.js` / `scan-preview.css`: independent lazy loading and retry states, downloads, responsive layout, and separate zoom/reset controls for each viewer.
-- `splat-preview.js`: real Gaussian rendering with locally bundled [Spark 2.4.0](https://sparkjs.dev/docs/) and [Three.js 0.180.0](https://threejs.org/), with MIT licenses in `vendor/`. The original PLY is loaded directly; it is not substituted with a point cloud or an image.
+- `splat-preview.js`: real Gaussian rendering with locally bundled [Spark 2.4.0](https://sparkjs.dev/docs/) and [Three.js 0.180.0](https://threejs.org/), with MIT licenses in `vendor/`. The SPZ URL resolves relative to the module for repository-subpath hosting. Successful loading replaces the still with the interactive Gaussian splat.
 
 Drag to orbit and scroll/pinch to zoom. The splat also supports right-drag/two-finger pan. Inside either viewer, arrow keys rotate. The splat additionally supports +/− zoom and Home to reset. Splat rendering pauses when its viewer is offscreen or the browser tab is inactive. No automatic rotation is applied.
 
-WebGL2 is required for the splat. If loading fails, retry and original-file download links remain available. On slower connections, the full PLY may take a while to download. Serve over HTTP using the preview command above or a static host; no build, CDN, account, or cross-origin isolation headers are needed.
+WebGL2 is required for the interactive splat. If loading fails, the still image, retry button and SPZ download link remain available. A timeout aborts the download, and failed/abandoned viewers are disposed before retry. Serve over HTTP using the preview command above or a static host; no build, CDN, account, or cross-origin isolation headers are needed.
 
 The process text describes the 265-image capture in RealityScan mask mode, consistent aperture and lighting, Blender smoothing and manual remodelling, and the unmasked RealityScan → COLMAP → Brush workflow. Capture notes sit beside the viewer, cleanup notes above the comparison images, and Gaussian splat notes beside a dedicated splat viewer below the cleanup section.
 

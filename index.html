@@ -74,15 +74,16 @@
         <div class="model-heading"><span>3D RECONSTRUCTION</span><span>PHOTOGRAMMETRY</span></div>
         <div class="scan-stage">
           <div class="scan-panel" id="scan-mesh-panel">
+            <img class="scan-poster" src="assets/images/scan-model-preview.jpg" alt="Still image of the reconstructed lamp model wearing a hat." loading="lazy" decoding="async">
             <model-viewer id="scan-model" alt="The supplied photogrammetry scan. Drag to rotate, use arrow keys when focused, and scroll or pinch to zoom." camera-controls touch-action="pan-y" camera-orbit="15deg 80deg 105%" min-camera-orbit="auto 5deg 25%" max-camera-orbit="auto 175deg 300%" field-of-view="30deg" shadow-intensity="0.6" shadow-softness="1" exposure="1" environment-image="neutral" loading="eager" interaction-prompt="none" aria-describedby="scan-status"></model-viewer>
           </div>
-          <div class="scan-loading"><span>Loading the 3D scan…</span><button type="button" hidden>Try again</button></div>
+          <div class="scan-loading"><span>3D reconstruction preview</span><button type="button" hidden>Try again</button></div>
         </div>
         <div class="model-toolbar">
-          <div class="model-help"><p id="scan-status" role="status">Loading your scanned model…</p><a id="scan-download" href="assets/models/3Dscanmodel.glb?v=f74ed912b523" download>Download scan / GLB · 10 MB</a></div>
+          <div class="model-help"><p id="scan-status" role="status">Still preview of the reconstructed model.</p><a id="scan-download" href="assets/models/3Dscanmodel.glb?v=f74ed912b523" download>Download scan / GLB · 10 MB</a></div>
           <div class="model-controls" aria-label="3D reconstruction view controls"><button id="scan-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><button id="scan-zoom-in" type="button" aria-label="Zoom in" disabled>+</button><button id="scan-reset" type="button" disabled>Reset view</button></div>
         </div>
-        <noscript>Enable JavaScript to explore the 3D reconstruction, or download the scan below.</noscript>
+        <noscript>Showing a still image. Enable JavaScript to explore the 3D reconstruction.</noscript>
       </div><div class="project-copy"><p class="eyebrow">EXERCISE 02 / 10 SEP 2026</p><h2 class="scan-title">IMAGE-BASED<br>MODELLING &amp;<br>RENDERING</h2><p>I reconstructed a lamp from 265 photographs using RealityScan in mask mode. I kept the aperture constant and used bright, consistent lighting. This allowed me to use a low ISO to reduce image noise and a fast shutter speed to capture sharp images with minimal motion blur.</p><dl class="project-facts"><div><dt>CAPTURE</dt><dd>265 photographs</dd></div></dl></div></article>
       <section class="scan-cleanup reveal" aria-labelledby="scan-cleanup-title">
         <div class="scan-cleanup-heading">
@@ -110,14 +111,14 @@
         <div class="scan-workbench" data-capture="splat" role="group" aria-label="Interactive Gaussian splat">
           <div class="model-heading"><span>GAUSSIAN SPLAT</span><span>BRUSH / COLMAP</span></div>
           <div class="scan-stage">
-            <div class="scan-panel" id="scan-splat-panel"><div class="scan-canvas"></div></div>
-            <div class="scan-loading"><span>Loading the Gaussian splat…</span><button type="button" hidden>Try again</button></div>
+            <div class="scan-panel" id="scan-splat-panel"><img class="splat-poster" src="assets/images/gaussian-splat-preview.jpg" alt="Still image of the Gaussian splat: the lamp wearing a hat in the photographed studio." loading="lazy" decoding="async"><div class="scan-canvas"></div></div>
+            <div class="scan-loading"><span>Gaussian splat preview</span><button type="button" hidden>Try again</button></div>
           </div>
           <div class="model-toolbar">
-            <div class="model-help"><p id="splat-status" role="status">Loading the Gaussian splat…</p><a href="assets/models/Gaussiansplat.ply" download>Download splat / PLY · 71 MB</a></div>
+            <div class="model-help"><p id="splat-status" role="status">Still preview of the Gaussian splat.</p><a href="assets/models/gaussian-splat.spz" download>Download splat / SPZ · 5.6 MB</a></div>
             <div class="model-controls" aria-label="Gaussian splat view controls"><button id="splat-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><button id="splat-zoom-in" type="button" aria-label="Zoom in" disabled>+</button><button id="splat-reset" type="button" disabled>Reset view</button></div>
           </div>
-          <noscript>Enable JavaScript to explore the Gaussian splat, or download the PLY file below.</noscript>
+          <noscript>Showing a still image. Enable JavaScript to explore the Gaussian splat.</noscript>
         </div>
       </section>
       <nav class="page-navigation" aria-label="Exercise 2 navigation"><a href="#contents">Contents</a><span>EXERCISE 02</span></nav></section>
@@ -454,7 +455,7 @@
         <section class="analysis-study" data-quality aria-labelledby="quality-title">
           <div class="analysis-study-heading"><div><p class="eyebrow">01 / MESH QUALITY</p><h3 id="quality-title">MESH QUALITY ANALYSIS</h3></div><p>For the first method, I used AI-assisted code to calculate each triangle’s area, aspect ratio and minimum angle. Area shows differences in triangle size, while aspect ratio indicates how stretched a triangle is. A small minimum angle can reveal thin or nearly collapsed triangles. Three.js displays these measurements as colour-coded heatmaps. Visitors can switch between metrics, rotate and zoom the model, and dim unflagged triangles to explore regions that may need attention.</p></div>
           <div class="analysis-workbench">
-            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive mesh quality heatmap. Drag to orbit and scroll to zoom. Keyboard: arrow keys rotate, plus and minus zoom, Home resets."></div><p class="analysis-status" role="status">Loading mesh analysis…</p></div>
+            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive mesh quality heatmap. Drag to orbit and scroll to zoom. Keyboard: arrow keys rotate, plus and minus zoom, Home resets."><img class="analysis-poster" src="assets/images/mesh-quality-preview.jpg" alt="Still image of the lamp's mesh quality analysis, coloured by triangle area." loading="lazy" decoding="async"></div><p class="analysis-status" role="status">Still preview of the triangle-area heatmap.</p></div>
             <div class="analysis-controls">
               <div class="analysis-metrics" role="group" aria-label="Mesh quality metric"><button type="button" data-metric="area" aria-pressed="true" disabled>Triangle area</button><button type="button" data-metric="aspect" aria-pressed="false" disabled>Aspect ratio</button><button type="button" data-metric="angle" aria-pressed="false" disabled>Minimum angle</button></div>
               <p class="analysis-metric-description" data-metric-description>Metrics are calculated from the original mesh after applying its object transforms.</p>
@@ -467,7 +468,7 @@
         <section class="analysis-study" data-voxels aria-labelledby="voxel-title">
           <div class="analysis-study-heading"><div><p class="eyebrow">02 / SURFACE VOXELISATION</p><h3 id="voxel-title">VOXELISATION</h3></div><p>For the second method, I used AI-assisted code to convert the same model’s surface into five voxel resolutions. The slider shows how coarse grids simplify the lamp’s silhouette, while finer grids preserve more of its thin geometry. Three.js renders the occupied cells as cubes. An explosion and reconstruction animation separates the cubes and returns them to their original positions, making the structure easier to explore.</p></div>
           <div class="analysis-workbench">
-            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive voxel version of the scanned lamp. Arrow keys rotate, plus and minus zoom, Home resets the camera."></div><p class="analysis-status" role="status">Loading voxel grids…</p></div>
+            <div class="analysis-visual-column"><div class="analysis-stage" data-label="Interactive voxel version of the scanned lamp. Arrow keys rotate, plus and minus zoom, Home resets the camera."><img class="analysis-poster" src="assets/images/voxel-preview.jpg" alt="Still image of the reconstructed lamp represented by cubes on a 40-cells-per-axis voxel grid." loading="lazy" decoding="async"></div><p class="analysis-status" role="status">Still preview of the reconstructed 40³ voxel grid.</p></div>
             <div class="analysis-controls voxel-controls">
               <label for="voxel-resolution">Voxel resolution</label><output for="voxel-resolution">40³ grid</output>
               <input id="voxel-resolution" type="range" min="0" max="4" step="1" value="2" disabled>
@@ -477,7 +478,7 @@
             </div>
           </div>
         </section>
-        <noscript><p>The interactive analysis needs JavaScript.</p></noscript>
+        <noscript><p>Showing still images. Enable JavaScript to explore the analysis.</p></noscript>
         <figure class="exercise-video">
           <iframe src="https://www.youtube-nocookie.com/embed/D6txlxOsRBQ" title="Video accompanying the final exercise" width="1280" height="720" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
           <figcaption><a href="https://youtu.be/D6txlxOsRBQ" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
@@ -515,7 +516,7 @@
       </ul></details>
       <div class="ai-declaration" aria-labelledby="ai-declaration-title">
         <h3 id="ai-declaration-title">AI declaration</h3>
-        <p>This website, including its interactive features, was developed collaboratively with AI. AI was also used to correct the grammar of the written text.</p>
+        <p>This website, including its interactive features, was developed collaboratively with generative AI. Generative AI also helped with coding for the exercises and correcting the grammar of the written text.</p>
       </div>
       <a class="text-button sources-back" href="#contents">Back to contents <span aria-hidden="true">↑</span></a>
     </section>

@@ -4,6 +4,16 @@
 .scan-stage { position: relative; flex: 1; min-height: 220px; background: radial-gradient(ellipse at 50% 40%, #dde0d5 0%, #bac3c1 75%); }
 .scan-panel { position: absolute; inset: 0; }
 .scan-panel[hidden] { display: none; }
+.splat-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-capture="mesh"] model-viewer { visibility: hidden; }
+[data-capture="mesh"][data-state="ready"] model-viewer { visibility: visible; }
+[data-capture="mesh"][data-state="ready"] .scan-poster { visibility: hidden; }
+[data-capture="splat"] .scan-canvas { position: relative; visibility: hidden; }
+[data-capture="splat"][data-state="ready"] .scan-canvas { visibility: visible; }
+[data-capture="splat"][data-state="ready"] .splat-poster { visibility: hidden; }
+[data-capture="splat"] .scan-loading { inset: auto 16px 16px; padding: 12px 16px; background: #e9e7ddeb; gap: 10px; }
+[data-capture="mesh"] .scan-loading { inset: auto 16px 16px; padding: 12px 16px; background: #e9e7ddeb; gap: 10px; }
 .scan-panel model-viewer, .scan-canvas, .scan-canvas canvas { display: block; width: 100%; height: 100%; }
 .scan-panel model-viewer { --progress-bar-color: var(--ink); --progress-bar-height: 2px; --poster-color: transparent; }
 .scan-panel model-viewer:focus-visible, .scan-canvas canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
